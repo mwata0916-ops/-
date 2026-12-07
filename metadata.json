@@ -1,0 +1,6 @@
+{
+  "name": "FFPQ-50 ペア性格特性・認識ギャップ調査",
+  "description": "FFPQ-50（5因子×各10問）を用いて、自分と相手の性格特性を評価し、結果セットをスクリーンショットや画像で共有できる調査アプリ。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
