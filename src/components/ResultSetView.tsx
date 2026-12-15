@@ -8,6 +8,7 @@ import {
   Edit3,
   GitCompare,
   RotateCcw,
+  UserPlus,
 } from 'lucide-react';
 import {
   AnswerMap,
@@ -32,6 +33,7 @@ interface ResultSetViewProps {
   partnerAnswers: AnswerMap;
   completedAt: string;
   onEditStep: (step: 'self-profile' | 'self-quiz' | 'partner-profile' | 'partner-quiz') => void;
+  onEvaluateAnotherPartner: () => void;
   onResetAll: () => void;
 }
 
@@ -42,6 +44,7 @@ export const ResultSetView: React.FC<ResultSetViewProps> = ({
   partnerAnswers,
   completedAt,
   onEditStep,
+  onEvaluateAnotherPartner,
   onResetAll,
 }) => {
   const [copied, setCopied] = useState(false);
@@ -150,6 +153,15 @@ export const ResultSetView: React.FC<ResultSetViewProps> = ({
           >
             {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
             {copied ? 'コピーしました' : 'テキストコピー'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onEvaluateAnotherPartner}
+            className="inline-flex min-h-[42px] items-center gap-2 border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap sm:text-sm"
+          >
+            <UserPlus className="h-4 w-4 text-amber-600" />
+            別の相手を評価する
           </button>
 
           <button

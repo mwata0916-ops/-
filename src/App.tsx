@@ -58,9 +58,16 @@ export default function App() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as PersistedState;
+        const parsed = JSON.parse(saved) as Partial<PersistedState>;
         if (parsed && parsed.step && parsed.selfProfile && parsed.partnerProfile) {
-          return parsed;
+          return {
+            step: parsed.step,
+            selfProfile: { ...INITIAL_SELF_PROFILE, ...parsed.selfProfile },
+            partnerProfile: { ...INITIAL_PARTNER_PROFILE, ...parsed.partnerProfile },
+            selfAnswers: parsed.selfAnswers ?? {},
+            partnerAnswers: parsed.partnerAnswers ?? {},
+            completedAt: parsed.completedAt ?? null,
+          };
         }
       }
     } catch {
@@ -106,6 +113,18 @@ export default function App() {
     } catch {
       // Ignore
     }
+    scrollToTop();
+  };
+
+  const handleEvaluateAnotherPartner = () => {
+    setState((prev) => ({
+      ...prev,
+      step: 'partner-profile',
+      partnerProfile: INITIAL_PARTNER_PROFILE,
+      partnerAnswers: {},
+      completedAt: null,
+    }));
+    setConfirmReset(false);
     scrollToTop();
   };
 
@@ -287,19 +306,42 @@ export default function App() {
         )}
 
         {state.step === 'partner-profile' && (
-          <AttributeForm
-            role="partner"
-            profile={state.partnerProfile}
-            onChange={(updated) => setState((prev) => ({ ...prev, partnerProfile: updated }))}
-            onBack={() => {
-              setState((prev) => ({ ...prev, step: 'self-quiz' }));
-              scrollToTop();
-            }}
-            onNext={() => {
-              setState((prev) => ({ ...prev, step: 'partner-quiz' }));
-              scrollToTop();
-            }}
-          />
+          <div>
+            {selfCompletedCount === SELF_QUESTIONS.length && (
+              <div className="mx-auto mt-6 w-full max-w-[720px] px-4 sm:px-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700">
+                  <span>
+                    あなたの基本属性（{state.selfProfile.label ? `${state.selfProfile.label} / ` : ''}
+                    {state.selfProfile.gender}・{state.selfProfile.age}歳）と性格特性50問の回答は保存されています。
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setState((prev) => ({ ...prev, step: 'self-profile' }));
+                      scrollToTop();
+                    }}
+                    className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 whitespace-nowrap"
+                  >
+                    自分の回答を修正
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <AttributeForm
+              role="partner"
+              profile={state.partnerProfile}
+              onChange={(updated) => setState((prev) => ({ ...prev, partnerProfile: updated }))}
+              onBack={() => {
+                setState((prev) => ({ ...prev, step: 'self-quiz' }));
+                scrollToTop();
+              }}
+              onNext={() => {
+                setState((prev) => ({ ...prev, step: 'partner-quiz' }));
+                scrollToTop();
+              }}
+            />
+          </div>
         )}
 
         {state.step === 'partner-quiz' && (
@@ -340,6 +382,7 @@ export default function App() {
               setState((prev) => ({ ...prev, step }));
               scrollToTop();
             }}
+            onEvaluateAnotherPartner={handleEvaluateAnotherPartner}
             onResetAll={handleReset}
           />
         )}
